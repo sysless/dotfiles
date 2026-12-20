@@ -19,15 +19,15 @@ if [ `uname` == "Darwin" ]; then
   export PATH=$PATH:/opt/homebrew/bin
 
   # Cask
-  brew install --cask raycast google-chrome vlc spotify android-file-transfer discord whatsapp firefox superhuman elgato-control-center grammarly-desktop notion-calendar
+  brew install --cask raycast google-chrome vlc spotify android-file-transfer discord whatsapp firefox readdle-spark elgato-control-center grammarly-desktop notion-calendar \
+    bambu-studio claude chatgpt logi-options+ logitech-g-hub insta360-link-controller
   # Cask Dev
-  brew install --cask visual-studio-code figma docker
+  brew install --cask visual-studio-code antigravity-ide
   # Mac App Store
   brew install mas
   mas install 803453959 # Slack
   mas install 497799835 # Xcode
   mas install 425424353 # The Unarchiver
-  mas install 1193539993 # Brother iPrint&Scan
   mas upgrade
 
   [ ! -L ~/.myzshrc ] && ln -sf $DOTFILES/.myzshrc_mac ~/.myzshrc
