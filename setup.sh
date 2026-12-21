@@ -77,6 +77,8 @@ if [ `uname` == "Darwin" ]; then
 
   # Auto-hide the Dock
   defaults write com.apple.dock autohide -bool true
+  # Keep desktops in a fixed order (do not rearrange them by most recent use)
+  defaults write com.apple.dock mru-spaces -bool false
   killall Dock
 
   # TODO: install powerline fonts
