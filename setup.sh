@@ -2,6 +2,8 @@
 set -e
 
 cd "$(dirname "${BASH_SOURCE}")";
+# Set by bootstrap.sh; fall back to this folder when setup.sh is run on its own
+DOTFILES="${DOTFILES:-$PWD}"
 
 if [ "$USER" == "root" ]; then
     echo 'This script is not intended to be run as root.'
@@ -20,7 +22,7 @@ if [ `uname` == "Darwin" ]; then
 
   # Cask
   brew install --cask raycast google-chrome vlc spotify android-file-transfer discord whatsapp firefox readdle-spark elgato-control-center grammarly-desktop notion-calendar \
-    zoom bambu-studio claude chatgpt logi-options+ logitech-g-hub insta360-link-controller
+    zoom bambu-studio claude chatgpt logitech-g-hub insta360-link-controller tailscale-app
   # Cask Dev
   brew install --cask visual-studio-code antigravity-ide
   # Mac App Store
@@ -62,6 +64,8 @@ if [ `uname` == "Darwin" ]; then
   # Always show Sound and Bluetooth in the menu bar
   defaults write com.apple.controlcenter "NSStatusItem VisibleCC Sound" -bool true
   defaults write com.apple.controlcenter "NSStatusItem VisibleCC Bluetooth" -bool true
+  defaults -currentHost write com.apple.controlcenter Sound -int 16
+  defaults -currentHost write com.apple.controlcenter Bluetooth -int 2
   killall ControlCenter
 
   # Remove the default apps from the Dock (first run only, so later Dock changes are kept)
@@ -70,6 +74,10 @@ if [ `uname` == "Darwin" ]; then
     killall Dock
     defaults write com.sysless.dotfiles dock-cleared -bool true
   fi
+
+  # Auto-hide the Dock
+  defaults write com.apple.dock autohide -bool true
+  killall Dock
 
   # TODO: install powerline fonts
   # TODO: change default browser
