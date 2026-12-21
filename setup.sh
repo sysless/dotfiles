@@ -20,7 +20,7 @@ if [ `uname` == "Darwin" ]; then
 
   # Cask
   brew install --cask raycast google-chrome vlc spotify android-file-transfer discord whatsapp firefox readdle-spark elgato-control-center grammarly-desktop notion-calendar \
-    bambu-studio claude chatgpt logi-options+ logitech-g-hub insta360-link-controller
+    zoom bambu-studio claude chatgpt logi-options+ logitech-g-hub insta360-link-controller
   # Cask Dev
   brew install --cask visual-studio-code antigravity-ide
   # Mac App Store
@@ -42,6 +42,42 @@ if [ `uname` == "Darwin" ]; then
   [ ! -d ~/Downloads/screencapture ] && mkdir ~/Downloads/screencapture && \
   defaults write com.apple.screencapture location /Users/hiten/Downloads/screencapture
   defaults write com.apple.Finder AppleShowAllFiles true
+
+  # Swap Control and Command on all keyboards (left and right), now and at every login
+  keymap='{"UserKeyMapping":[
+    {"HIDKeyboardModifierMappingSrc":0x7000000E0,"HIDKeyboardModifierMappingDst":0x7000000E3},
+    {"HIDKeyboardModifierMappingSrc":0x7000000E3,"HIDKeyboardModifierMappingDst":0x7000000E0},
+    {"HIDKeyboardModifierMappingSrc":0x7000000E4,"HIDKeyboardModifierMappingDst":0x7000000E7},
+    {"HIDKeyboardModifierMappingSrc":0x7000000E7,"HIDKeyboardModifierMappingDst":0x7000000E4}
+  ]}'
+  hidutil property --set "$keymap" >/dev/null
+  mkdir -p ~/Library/LaunchAgents
+  cat > ~/Library/LaunchAgents/com.sysless.swap-ctrl-cmd.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.sysless.swap-ctrl-cmd</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/hidutil</string>
+    <string>property</string>
+    <string>--set</string>
+    <string>$(echo "$keymap" | tr -d ' \n')</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+</dict>
+</plist>
+PLIST
+
+  # Remove the default apps from the Dock (first run only, so later Dock changes are kept)
+  if [ "$(defaults read com.sysless.dotfiles dock-cleared 2>/dev/null)" != "1" ]; then
+    defaults write com.apple.dock persistent-apps -array
+    killall Dock
+    defaults write com.sysless.dotfiles dock-cleared -bool true
+  fi
 
   # TODO: install powerline fonts
   # TODO: change default browser
