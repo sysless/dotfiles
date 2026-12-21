@@ -59,6 +59,11 @@ if [ `uname` == "Darwin" ]; then
     hidutil property --matching "{\"VendorID\":$((vendor)),\"ProductID\":$((product))}" --set "$keymap_json" >/dev/null
   done
 
+  # Always show Sound and Bluetooth in the menu bar
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC Sound" -bool true
+  defaults write com.apple.controlcenter "NSStatusItem VisibleCC Bluetooth" -bool true
+  killall ControlCenter
+
   # Remove the default apps from the Dock (first run only, so later Dock changes are kept)
   if [ "$(defaults read com.sysless.dotfiles dock-cleared 2>/dev/null)" != "1" ]; then
     defaults write com.apple.dock persistent-apps -array
@@ -68,8 +73,6 @@ if [ `uname` == "Darwin" ]; then
 
   # TODO: install powerline fonts
   # TODO: change default browser
-  # TODO: sound icon
-  # TODO: bluetooth icon
   # TODO: disable spotlight
   # TODO: install kensington works
 elif [ `uname` == "Linux" ]; then
