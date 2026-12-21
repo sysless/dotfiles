@@ -43,34 +43,21 @@ if [ `uname` == "Darwin" ]; then
   defaults write com.apple.screencapture location /Users/hiten/Downloads/screencapture
   defaults write com.apple.Finder AppleShowAllFiles true
 
-  # Swap Control and Command on all keyboards (left and right), now and at every login
-  keymap='{"UserKeyMapping":[
-    {"HIDKeyboardModifierMappingSrc":0x7000000E0,"HIDKeyboardModifierMappingDst":0x7000000E3},
-    {"HIDKeyboardModifierMappingSrc":0x7000000E3,"HIDKeyboardModifierMappingDst":0x7000000E0},
-    {"HIDKeyboardModifierMappingSrc":0x7000000E4,"HIDKeyboardModifierMappingDst":0x7000000E7},
-    {"HIDKeyboardModifierMappingSrc":0x7000000E7,"HIDKeyboardModifierMappingDst":0x7000000E4}
-  ]}'
-  hidutil property --set "$keymap" >/dev/null
-  mkdir -p ~/Library/LaunchAgents
-  cat > ~/Library/LaunchAgents/com.sysless.swap-ctrl-cmd.plist <<PLIST
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key>
-  <string>com.sysless.swap-ctrl-cmd</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>/usr/bin/hidutil</string>
-    <string>property</string>
-    <string>--set</string>
-    <string>$(echo "$keymap" | tr -d ' \n')</string>
-  </array>
-  <key>RunAtLoad</key>
-  <true/>
-</dict>
-</plist>
-PLIST
+  # Swap Control and Command (left and right) on every keyboard connected now.
+  # Uses the same per-keyboard setting as System Settings > Keyboard > Modifier Keys.
+  swap_plist=() swap_json=()
+  for pair in E0:E3 E3:E0 E4:E7 E7:E4; do
+    src=$((0x7000000${pair%:*})) dst=$((0x7000000${pair#*:}))
+    swap_plist+=("<dict><key>HIDKeyboardModifierMappingSrc</key><integer>$src</integer><key>HIDKeyboardModifierMappingDst</key><integer>$dst</integer></dict>")
+    swap_json+=("{\"HIDKeyboardModifierMappingSrc\":$src,\"HIDKeyboardModifierMappingDst\":$dst}")
+  done
+  keymap_json=$(IFS=,; echo "{\"UserKeyMapping\":[${swap_json[*]}]}")
+  hidutil list --matching keyboard | awk '/^Devices:/ {d=1; next} d && $1 ~ /^0x/ {print $1, $2}' | sort -u | \
+  while read -r vendor product; do
+    defaults -currentHost write -g "com.apple.keyboard.modifiermapping.$((vendor))-$((product))-0" -array "${swap_plist[@]}"
+    # Also apply it now; macOS reads the setting above at the next login or replug
+    hidutil property --matching "{\"VendorID\":$((vendor)),\"ProductID\":$((product))}" --set "$keymap_json" >/dev/null
+  done
 
   # Remove the default apps from the Dock (first run only, so later Dock changes are kept)
   if [ "$(defaults read com.sysless.dotfiles dock-cleared 2>/dev/null)" != "1" ]; then
